@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI 2.0</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #020810;
+  color: #00d9ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  letter-spacing: 7px;
+  text-shadow: 0 0 15px #00d9ff;
+}
+
+.status {
+  color: #00ff9d;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.core {
+  width: 190px;
+  height: 190px;
+  margin: 35px auto;
+  border: 3px solid #00d9ff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 25px #00d9ff,
+              inset 0 0 25px #00d9ff;
+  animation: pulse 2s infinite;
+}
+
+.core span {
+  font-size: 38px;
+  font-weight: bold;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 50px #00d9ff,
+                inset 0 0 40px #00d9ff;
+  }
+}
+
+.chat {
+  max-width: 500px;
+  margin: auto;
+  border: 1px solid #07516c;
+  border-radius: 12px;
+  padding: 15px;
+  background: #061521;
+}
+
+#messages {
+  height: 220px;
+  overflow-y: auto;
+  text-align: left;
+  font-size: 14px;
+}
+
+input {
+  width: 65%;
+  padding: 13px;
+  background: #020810;
+  color: white;
+  border: 1px solid #00d9ff;
+  border-radius: 7px;
+}
+
+button {
+  padding: 12px;
+  margin: 5px;
+  border: 1px solid #00d9ff;
+  border-radius: 7px;
+  color: #00d9ff;
+  background: #061521;
+  cursor: pointer;
+}
+
+button:active {
+  background: #07516c;
+}
+
+.small {
+  color: #7897a5;
+  font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>J.A.R.V.I.S</h1>
+<p class="status">PERSONAL AI SYSTEM ONLINE</p>
+
+<div class="core">
+  <span>J</span>
+</div>
+
+<p id="status">Awaiting your command...</p>
+
+<div class="chat">
+  <div id="messages">
+    <p>JARVIS: Good evening. Systems initialized.</p>
+  </div>
+
+  <input id="command"
+    placeholder="Talk to JARVIS...">
+
+  <button onclick="sendMessage()">SEND</button>
+  <button onclick="startListening()">🎤</button>
+
+  <button onclick="speak('I am JARVIS. How may I help you?')">
+    TEST VOICE
+  </button>
+</div>
+
+<p class="small">JARVIS AI VERSION 2.0 | JUNIOR PROJECT</p>
+
+<script>
+
+// VERSION 1: BASIC JARVIS SYSTEM
+
+const messages = document.getElementById("messages");
+const input = document.getElementById("command");
+const statusText = document.getElementById("status");
+
+function displayMessage(sender, text) {
+  const p = document.createElement("p");
+  p.textContent = sender + ": " + text;
+  messages.appendChild(p);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "Speech unavailable";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.rate = 1;
+  voice.pitch = 1;
+  voice.lang = "en-US";
+
+  speechSynthesis.speak(voice);
+}
+
+// VERSION 2: COMMAND RECOGNITION
+
+function processCommand(command) {
+  let response = "";
+
+  if (command.includes("hello")) {
+    response = "Hello Junior. How can I assist you?";
+  }
+
+  else if (command.includes("your name")) {
+    response = "My name is JARVIS, your personal AI assistant.";
+  }
+
+  else if (command.includes("time")) {
+    response = "The current time is " +
+      new Date().toLocaleTimeString();
+  }
+
+  else if (command.includes("date")) {
+    response = "Today's date is " +
+      new Date().toDateString();
+  }
+
+  else if (command.includes("how are you")) {
+    response = "All systems are running smoothly.";
+  }
+
+  else if (command.includes("help")) {
+    response = "You can ask me about the time, date, or my identity.";
+  }
+
+  else {
+    response = "I don't understand that command yet. My AI connection is not configured.";
+  }
+
+  displayMessage("JARVIS", response);
+  speak(response);
+}
+
+function sendMessage() {
+  const command = input.value.trim().toLowerCase();
+
+  if (!command) return;
+
+  displayMessage("YOU", command);
+  input.value = "";
+
+  processCommand(command);
+}
+
+// VERSION 2: VOICE INPUT
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let recognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+
+  recognition.onstart = () => {
+    statusText.textContent = "Listening...";
+  };
+
+  recognition.onresult = (event) => {
+    input.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent = "Voice recognition error";
+  };
+
+  recognition.onend = () => {
+    statusText.textContent = "Awaiting your command...";
+  };
+}
+
+function startListening() {
+  if (!recognition) {
+    statusText.textContent =
+      "Voice recognition not supported in this browser.";
+    return;
+  }
+
+  recognition.start();
+}
+
+// VERSION 3: AI CONNECTION PLACEHOLDER
+
+// We will connect a real AI API in the next development stage.
+// Never put a private API key directly in this HTML file.
+
+</script>
+
+</body>
+</html>
